@@ -1,0 +1,748 @@
+<!--
+  Archivo: resultados.html
+  Descripción: Página de resultados de optimización minera para Shandong Gold.
+  Incluye visualización de tablas y gráficos dinámicos usando Alpine.js y Chart.js.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shandong Gold - Resultados de Optimización</title>
+  <!-- Alpine.js para reactividad en el frontend -->
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <!-- Chart.js para gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Fuente Inter para mejor tipografía -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset y estilos base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+    /* Fondo de la mina desenfocado */
+    .bg-mina {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 0;
+      background: url('mina.jpg') center center/cover no-repeat;
+      filter: blur(8px) brightness(0.85) saturate(1.1);
+    }
+    /* Capa de superposición para efecto visual */
+    .bg-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 1;
+      background: linear-gradient(120deg, rgba(255,140,80,0.25) 0%, rgba(200,80,40,0.18) 100%);
+      pointer-events: none;
+    }
+    /* Contenedor principal */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 16px 32px 16px;
+      position: relative;
+      z-index: 2;
+    }
+    /* Encabezado con logo y título */
+    header {
+      background: rgba(255, 240, 220, 0.80);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(200, 80, 40, 0.10);
+      margin-bottom: 30px;
+      padding: 20px 24px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-icon {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      font-weight: 400;
+    }
+    /* Botón de menú (no usado aquí, pero preparado) */
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #666;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    .menu-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #333;
+    }
+    /* Contenido principal */
+    .main-content {
+      background: rgba(255, 240, 220, 0.70);
+      box-shadow: 0 8px 32px rgba(200, 80, 40, 0.10);
+      border-radius: 20px;
+      padding: 32px 24px;
+    }
+    /* Título de la página */
+    .page-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .page-title h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+    .page-title p {
+      font-size: 16px;
+      color: #666;
+      font-weight: 400;
+    }
+    /* Estado de carga */
+    .loading-container {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #ff6b35;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    .loading-text {
+      font-size: 18px;
+      color: #666;
+      font-weight: 500;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    /* Estado de error */
+    .error-container {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 16px;
+      margin-bottom: 30px;
+    }
+    .error-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    .error-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #991b1b;
+      margin-bottom: 12px;
+    }
+    .error-message {
+      font-size: 16px;
+      color: #7f1d1d;
+      margin-bottom: 20px;
+    }
+    .diagnostic-btn {
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      color: #fff5f0;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .diagnostic-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+    }
+    .diagnostic-result {
+      margin-top: 20px;
+      padding: 20px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .diagnostic-result h4 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+    .diagnostic-result pre {
+      font-size: 12px;
+      background: #1a1a1a;
+      color: #e5e7eb;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.4;
+    }
+    /* Grid de resultados (tarjetas) */
+    .results-grid {
+      display: grid;
+      gap: 30px;
+      margin-bottom: 40px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    /* Tarjeta de resultado */
+    .result-card {
+      background: rgba(255, 245, 235, 0.85);
+      border: 2px solid #ff6b35;
+      border-radius: 16px;
+      padding: 24px 12px;
+      transition: all 0.3s ease;
+      max-width: 800px;
+      width: 90%;
+      margin: 0 auto 30px auto;
+    }
+    .result-card:hover {
+      border-color: #e55a30;
+      background: rgba(255, 235, 220, 0.95);
+      box-shadow: 0 4px 20px rgba(255, 107, 53, 0.15);
+      transform: translateY(-2px);
+    }
+    /* Encabezado de la tarjeta */
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .result-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff5f0;
+    }
+    .result-info {
+      font-size: 14px;
+      color: #666;
+      font-weight: 400;
+    }
+    /* Botón para descargar CSV */
+    .download-btn {
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      color: #fff5f0;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .download-btn:hover {
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.25);
+    }
+    /* Contenedor de la tabla */
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      overflow: auto;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      max-width: 99%;
+      width: 99%;
+      margin: 0 auto 20px auto;
+      max-height: 260px;
+      padding: 4px 0 4px 0;
+    }
+    /* Tabla de resultados */
+    .results-table {
+      min-width: 100%;
+      width: max-content;
+      table-layout: auto;
+      font-size: 15px;
+    }
+    .results-table th {
+      background: #ffe5d9;
+      padding: 14px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #8b3a1e;
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .results-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #8b3a1e;
+    }
+    .results-table tr:hover {
+      background: #f9fafb;
+    }
+    /* Mensaje cuando no hay datos */
+    .no-data {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+    .no-data-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .no-data-text {
+      font-size: 16px;
+      font-weight: 500;
+    }
+    /* Acciones al final */
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .btn {
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      color: #fff5f0;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(255, 107, 53, 0.25);
+    }
+    /* Flex para tabla y gráfico lado a lado */
+    .result-flex {
+      display: flex;
+      flex-direction: row;
+      gap: 32px;
+      align-items: flex-start;
+      justify-content: flex-start;
+      width: 100%;
+    }
+    .chart-container {
+      min-width: 320px;
+      max-width: 420px;
+      flex: 1 1 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+    }
+    @media (max-width: 900px) {
+      .result-flex {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .chart-container {
+        max-width: 100%;
+        min-width: 0;
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      .main-content {
+        padding: 25px;
+      }
+      .page-title h2 {
+        font-size: 24px;
+      }
+      .result-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+      .table-container {
+        max-height: 300px;
+      }
+      .results-table {
+        font-size: 12px;
+      }
+      .results-table th,
+      .results-table td {
+        padding: 8px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo desenfocado de la mina -->
+  <div class="bg-mina"></div>
+  <!-- Capa de superposición -->
+  <div class="bg-overlay"></div>
+  <!-- Componente Alpine.js principal -->
+  <div x-data="resultadosApp()" x-init="init()" class="container">
+    <!-- Encabezado con logo y título -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">
+          <img src="logo-sdgold.png" alt="Shandong Gold" style="width: 60px; height: 60px; object-fit: contain; border-radius: 8px;">
+        </div>
+        <div>
+          <h1>SHANDONG GOLD</h1>
+          <div class="subtitle">Optimización Minera Inteligente</div>
+        </div>
+      </div>
+    </header>
+    <!-- Contenido principal de la página -->
+    <div class="main-content">
+      <!-- Título y subtítulo de la sección de resultados -->
+      <div class="page-title">
+        <h2>Resultados de Optimización</h2>
+        <p>Análisis completo de la optimización minera</p>
+      </div>
+      <!-- Estado de carga: se muestra mientras se obtienen los resultados -->
+      <div x-show="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Procesando optimización...</div>
+      </div>
+      <!-- Estado de error: se muestra si ocurre un error al obtener resultados -->
+      <div x-show="error" class="error-container">
+        <div class="error-icon">⚠️</div>
+        <div class="error-title">Error al obtener resultados</div>
+        <div class="error-message" x-text="errorMessage"></div>
+        <button class="diagnostic-btn" @click="runDiagnostic()" x-show="runId">
+          🔬 Ejecutar Diagnóstico
+        </button>
+        <div x-show="diagnosticResult" class="diagnostic-result">
+          <h4>Resultado del Diagnóstico:</h4>
+          <pre x-text="JSON.stringify(diagnosticResult, null, 2)"></pre>
+        </div>
+      </div>
+      <!-- Mensaje cuando no hay datos para mostrar -->
+      <div x-show="!loading && !error && tables.length === 0" class="no-data">
+        <div class="no-data-icon">📊</div>
+        <div class="no-data-text">No se encontraron resultados para mostrar.</div>
+      </div>
+      <!-- Tablas de resultados y gráficos -->
+      <div x-show="!loading && !error" class="results-grid">
+        <template x-for="table in tables" :key="table.name">
+          <div class="result-card">
+            <div class="result-header">
+              <div class="result-title">
+                <div class="result-icon">📈</div>
+                Tabla <span x-text="table.name"></span>
+              </div>
+              <div class="result-info" x-text="`${table.rows.length} filas mostradas de ${table.totalRows} total`"></div>
+            </div>
+            <div class="result-flex">
+              <!-- Tabla de resultados -->
+              <div class="table-container" x-show="table.headers.length > 0">
+                <table class="results-table">
+                  <thead>
+                    <tr>
+                      <template x-for="header in table.headers" :key="header">
+                        <th x-text="header"></th>
+                      </template>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(row, i) in table.rows" :key="i">
+                      <tr>
+                        <template x-for="header in table.headers" :key="header">
+                          <td x-text="row[header] !== undefined ? row[header] : ''"></td>
+                        </template>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Mensaje si no hay datos en la tabla -->
+              <div x-show="table.headers.length === 0" class="no-data">
+                <div class="no-data-icon">📋</div>
+                <div class="no-data-text">Esta tabla no contiene datos.</div>
+              </div>
+              <!-- Gráfico para BlendSolution (barras) -->
+              <template x-if="table.name === 'BlendSolution' && table.headers.length === 2">
+                <div class="chart-container">
+                  <canvas :id="`chart-${table.name}`" width="400" height="200"></canvas>
+                </div>
+              </template>
+              <!-- Gráfico de barras agrupadas para tablas de 3 columnas numéricas -->
+              <template x-if="table.headers.length === 3">
+                <div class="chart-container">
+                  <canvas :id="`chart-${table.name}`" width="400" height="200"></canvas>
+                </div>
+              </template>
+            </div>
+            <!-- Botón para descargar la tabla como CSV -->
+            <button class="download-btn" @click="descargarCSV(table.name)" x-show="table.headers.length > 0">
+              📥 Descargar CSV
+            </button>
+          </div>
+        </template>
+      </div>
+      <!-- Botón para volver al inicio -->
+      <div class="actions">
+        <button class="btn btn-primary" @click="window.location.href='index.html'">
+          🏠 Volver al inicio
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Script principal Alpine.js -->
+  <script>
+    // Componente principal de la página de resultados
+    function resultadosApp() {
+      return {
+        runId: null, // ID de ejecución del modelo
+        tables: [], // Tablas de resultados
+        loading: false, // Estado de carga
+        error: false, // Estado de error
+        errorMessage: '', // Mensaje de error
+        diagnosticResult: null, // Resultado del diagnóstico
+        // Inicializa la app: obtiene el runId y carga los resultados
+        async init() {
+          // Obtener runId desde localStorage
+          this.runId = localStorage.getItem('runId');
+          if (!this.runId) {
+            this.error = true;
+            this.errorMessage = 'No se encontró un ID de ejecución. Por favor, ejecuta un modelo primero.';
+            return;
+          }
+          await this.loadResults();
+        },
+        // Carga los resultados desde el backend
+        async loadResults() {
+          this.loading = true;
+          this.error = false;
+          try {
+            // Obtener el spaceId del localStorage
+            const spaceId = localStorage.getItem('spaceId');
+            const url = spaceId 
+              ? `/model/wait-results/${this.runId}?spaceId=${spaceId}`
+              : `/model/wait-results/${this.runId}`;
+            const response = await fetch(url);
+            if (!response.ok) {
+              throw new Error('Error al obtener resultados');
+            }
+            const data = await response.json();
+            // Procesa las tablas solo si hay datos
+            this.tables = Object.entries(data)
+              .filter(([name, rows]) => Array.isArray(rows))
+              .map(([name, rows]) => ({
+                name,
+                headers: rows.length > 0 ? Object.keys(rows[0]) : [],
+                rows,
+                totalRows: rows.length
+              }));
+            this.loading = false;
+            await this.$nextTick();
+            this.renderCharts(); // Renderiza los gráficos
+          } catch (e) {
+            this.error = true;
+            this.errorMessage = 'Error al obtener los resultados: ' + (e.message || e);
+            this.loading = false;
+          }
+        },
+        // Renderiza los gráficos para cada tabla
+        renderCharts() {
+          this.tables.forEach(table => {
+            const ctx = document.getElementById(`chart-${table.name}`);
+            if (!ctx) return;
+            // Destruye el gráfico anterior si existe
+            if (ctx.chartInstance) ctx.chartInstance.destroy();
+            // Gráfico de barras para BlendSolution
+            if (table.name === 'BlendSolution' && table.headers.length === 2) {
+              const labels = table.rows.map(row => row[table.headers[0]]);
+              const data = table.rows.map(row => row[table.headers[1]]);
+              ctx.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                  labels: labels,
+                  datasets: [{
+                    label: table.headers[1],
+                    data: data,
+                    backgroundColor: 'rgba(255, 107, 53, 0.6)',
+                    borderColor: 'rgba(229, 90, 48, 1)',
+                    borderWidth: 1
+                  }]
+                },
+                options: {
+                  responsive: true,
+                  plugins: {
+                    legend: { display: false }
+                  }
+                }
+              });
+            }
+            // Gráfico de barras agrupadas para tablas de 3 columnas numéricas
+            else if (table.headers.length === 3) {
+              // Asumimos: [mineId, yearId, value]
+              const [mineKey, yearKey, valueKey] = table.headers;
+              // Obtener valores únicos de yearId y mineId
+              const years = [...new Set(table.rows.map(row => row[yearKey]))].sort((a, b) => a - b);
+              const mines = [...new Set(table.rows.map(row => row[mineKey]))].sort((a, b) => a - b);
+              // Paleta de colores más distinguible
+              const palette = [
+                'rgba(255, 107, 53, 0.8)',   // naranja
+                'rgba(54, 162, 235, 0.8)',   // azul
+                'rgba(75, 192, 192, 0.8)',   // verde agua
+                'rgba(255, 205, 86, 0.8)',   // amarillo
+                'rgba(153, 102, 255, 0.8)',  // violeta
+                'rgba(255, 99, 132, 0.8)',   // rojo
+                'rgba(201, 203, 207, 0.8)',  // gris
+                'rgba(0, 200, 83, 0.8)',     // verde
+                'rgba(255, 159, 64, 0.8)',   // naranja claro
+                'rgba(0, 188, 212, 0.8)'     // celeste
+              ];
+              // Construir datasets: uno por cada mineId
+              const datasets = mines.map((mine, idx) => ({
+                label: `${mineKey}: ${mine}`,
+                data: years.map(year => {
+                  const found = table.rows.find(row => row[mineKey] == mine && row[yearKey] == year);
+                  return found ? Number(found[valueKey]) : 0;
+                }),
+                backgroundColor: palette[idx % palette.length]
+              }));
+              ctx.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                  labels: years,
+                  datasets: datasets
+                },
+                options: {
+                  responsive: true,
+                  plugins: {
+                    legend: { display: true },
+                    tooltip: {
+                      callbacks: {
+                        label: function(context) {
+                          return `${context.dataset.label}, ${yearKey}: ${context.label}, ${valueKey}: ${context.parsed.y}`;
+                        }
+                      }
+                    }
+                  },
+                  scales: {
+                    x: { title: { display: true, text: yearKey }, stacked: false },
+                    y: { title: { display: true, text: valueKey }, beginAtZero: true }
+                  }
+                }
+              });
+            }
+          });
+        },
+        // Descarga la tabla como CSV
+        descargarCSV(tableName) {
+          const table = this.tables.find(t => t.name === tableName);
+          if (!table || table.headers.length === 0) {
+            return;
+          }
+          try {
+            // Crear CSV
+            let csv = table.headers.join(',') + '\n';
+            csv += table.rows.map(row => 
+              table.headers.map(header => {
+                const value = row[header];
+                // Escapar valores que contengan comas o comillas
+                return typeof value === 'string' && (value.includes(',') || value.includes('"')) 
+                  ? `"${value.replace(/"/g, '""')}"` 
+                  : String(value);
+              }).join(',')
+            ).join('\n');
+            // Crear y descargar archivo
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `${tableName}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          } catch (error) {
+            // Error silencioso
+          }
+        },
+        // Ejecuta diagnóstico en caso de error
+        async runDiagnostic() {
+          if (!this.runId) {
+            this.error = true;
+            this.errorMessage = 'No se encontró un ID de ejecución. Por favor, ejecuta un modelo primero.';
+            return;
+          }
+          try {
+            const response = await fetch(`/model/diagnostic/${this.runId}`);
+            if (!response.ok) {
+              throw new Error(`Error ${response.status}: ${response.statusText}`);
+            }
+            const json = await response.json();
+            this.diagnosticResult = json;
+          } catch (error) {
+            this.error = true;
+            this.errorMessage = `Error al ejecutar el diagnóstico: ${error.message}`;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

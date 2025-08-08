@@ -1,0 +1,611 @@
+<!--
+  Archivo: index.html
+  Descripción: Página principal de la aplicación de optimización minera Shandong Gold.
+  Incluye navegación, presentación y acceso a funcionalidades principales.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shandong Gold - Optimización Minera</title>
+  <!-- Alpine.js para reactividad y manejo de estado -->
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <!-- Fuente Inter de Google Fonts para mejor tipografía -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset CSS básico para consistencia entre navegadores */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Configuración base del cuerpo de la página */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fondo de imagen de mina con efectos visuales */
+    .bg-mina {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 0;
+      background: url('mina.jpg') center center/cover no-repeat;
+      filter: blur(8px) brightness(0.85) saturate(1.1);
+    }
+
+    /* Overlay con gradiente cálido para mejorar legibilidad */
+    .bg-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 1;
+      background: linear-gradient(120deg, rgba(255,140,80,0.25) 0%, rgba(200,80,40,0.18) 100%);
+      pointer-events: none;
+    }
+
+    /* Contenedor principal con centrado y espaciado */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 16px 32px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header con fondo semitransparente y efectos de sombra */
+    header {
+      background: rgba(255, 240, 220, 0.80);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(200, 80, 40, 0.10);
+      margin-bottom: 30px;
+      padding: 20px 24px;
+    }
+
+    /* Contenedor del logo con flexbox */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Contenedor del ícono del logo */
+    .logo-icon {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Estilos de la imagen del logo */
+    .logo-icon img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    /* Título principal con tipografía mejorada */
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+
+    /* Subtítulo con color más suave */
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      font-weight: 400;
+    }
+
+    /* Botón de menú con estados hover */
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #666;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .menu-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #333;
+    }
+
+    /* Panel principal con fondo semitransparente */
+    .main-content {
+      background: rgba(255, 240, 220, 0.70);
+      box-shadow: 0 8px 32px rgba(200, 80, 40, 0.10);
+      border-radius: 20px;
+      padding: 32px 24px;
+    }
+
+    /* Título de la página centrado */
+    .page-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    /* Título principal de la página */
+    .page-title h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    /* Descripción de la página */
+    .page-title p {
+      font-size: 16px;
+      color: #666;
+      font-weight: 400;
+    }
+
+    /* Grid para las tarjetas de carga de archivos */
+    .upload-grid {
+      display: grid;
+      gap: 24px;
+      margin-bottom: 40px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Tarjetas de carga con borde punteado y efectos hover */
+    .upload-card {
+      background: rgba(255, 245, 235, 0.85);
+      border: 2px dashed #ff6b35;
+      border-radius: 16px;
+      padding: 24px 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      width: 90%;
+      max-width: 600px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+    }
+
+    /* Efecto hover de las tarjetas de carga */
+    .upload-card:hover {
+      border-color: #e55a30;
+      background: rgba(255, 235, 220, 0.95);
+    }
+
+    /* Estado cargado de las tarjetas */
+    .upload-card.loaded {
+      border-color: #e55a30;
+      background: rgba(255, 235, 220, 0.95);
+    }
+
+    /* Indicador de archivo cargado (checkmark) */
+    .upload-card.loaded::before {
+      content: '✓';
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #e55a30;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* Ícono de carga con gradiente */
+    .upload-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 24px;
+      color: white;
+    }
+
+    /* Etiqueta del archivo */
+    .upload-label {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+    }
+
+    /* Contenedor del input de archivo */
+    .file-input-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Input de archivo oculto */
+    .file-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Botón personalizado para seleccionar archivo */
+    .file-input-btn {
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      color: #fff5f0;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Efecto hover del botón de selección */
+    .file-input-btn:hover {
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.25);
+    }
+
+    /* Contenedor de previsualización de datos */
+    .preview-container {
+      margin-top: 20px;
+      background: white;
+      border-radius: 12px;
+      overflow: auto;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      max-height: 260px;
+      max-width: 99%;
+      width: 99%;
+      padding: 4px 0 4px 0;
+    }
+
+    /* Tabla de previsualización */
+    .preview-table {
+      min-width: 100%;
+      width: max-content;
+      table-layout: auto;
+      font-size: 15px;
+    }
+
+    /* Encabezados de la tabla de previsualización */
+    .preview-table th {
+      background: #ffe5d9;
+      padding: 14px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #8b3a1e;
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Celdas de la tabla de previsualización */
+    .preview-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #8b3a1e;
+    }
+
+    /* Efecto hover en filas de la tabla */
+    .preview-table tr:hover {
+      background: #f9fafb;
+    }
+
+    /* Contenedor de acciones con separador */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    /* Estilos base para botones */
+    .btn {
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Botón primario con gradiente */
+    .btn-primary {
+      background: linear-gradient(135deg, #e55a30, #ff6b35);
+      color: #fff5f0;
+    }
+
+    /* Efecto hover del botón primario */
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(255, 107, 53, 0.25);
+    }
+
+    /* Botón secundario con colores más suaves */
+    .btn-secondary {
+      background: #ffe5d9;
+      color: #8b3a1e;
+    }
+
+    /* Efecto hover del botón secundario */
+    .btn-secondary:hover {
+      background: #ffd4c4;
+    }
+
+    /* Estado deshabilitado de botones */
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Contenedor de mensajes de estado */
+    .message {
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-weight: 500;
+      text-align: center;
+      margin-top: 20px;
+      animation: slideIn 0.3s ease;
+    }
+
+    /* Mensaje de éxito */
+    .message.success {
+      background: #e6f7d1;
+      color: #3d5a1a;
+      border: 1px solid #b7e67a;
+    }
+
+    /* Mensaje de error */
+    .message.error {
+      background: #fbe2d1;
+      color: #a14a1a;
+      border: 1px solid #f7b77a;
+    }
+
+    /* Animación de entrada para mensajes */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Animación de carga */
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    /* Keyframes para la animación de rotación */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Media queries para responsividad en dispositivos móviles */
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .main-content {
+        padding: 25px;
+      }
+      
+      .page-title h2 {
+        font-size: 24px;
+      }
+      
+      .actions {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo de la mina con blur y overlay cálido -->
+  <div class="bg-mina"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Contenedor principal de la app con Alpine.js -->
+  <div x-data="csvUploader()" class="container">
+    <!-- Header con logo y título -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">
+          <img src="logo-sdgold.png" alt="Shandong Gold" style="width: 60px; height: 60px; object-fit: contain; border-radius: 8px;">
+        </div>
+        <div>
+          <h1>SHANDONG GOLD</h1>
+          <div class="subtitle">Optimización Minera Inteligente</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Panel principal de carga de archivos -->
+    <div class="main-content">
+      <div class="page-title">
+        <h2>Carga de Datos</h2>
+        <p>Sube los archivos CSV necesarios para iniciar la optimización</p>
+      </div>
+
+      <!-- Grid de tarjetas para cargar los archivos -->
+      <div class="upload-grid">
+        <!-- Una tarjeta por cada archivo requerido -->
+        <template x-for="(file, index) in files" :key="index">
+          <div class="upload-card" :class="{ 'loaded': file.preview.length > 0 }">
+            <!-- Icono de la tarjeta -->
+            <div class="upload-icon">📊</div>
+            <!-- Nombre del archivo -->
+            <div class="upload-label" x-text="file.label"></div>
+            <!-- Input de archivo -->
+            <div class="file-input-wrapper">
+              <input 
+                type="file" 
+                @change="uploadCsv($event, index)" 
+                accept=".csv" 
+                class="file-input"
+                :id="'file-' + index"
+              />
+              <label :for="'file-' + index" class="file-input-btn">
+                📁 Seleccionar archivo
+              </label>
+            </div>
+            <!-- Preview de la tabla cargada -->
+            <div class="preview-container" x-show="file.preview.length > 0">
+              <table class="preview-table">
+                <thead>
+                  <tr>
+                    <template x-for="header in file.headers" :key="header">
+                      <th x-text="header"></th>
+                    </template>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="(row, i) in file.preview" :key="i">
+                    <tr>
+                      <template x-for="header in file.headers" :key="header">
+                        <td x-text="row[header]"></td>
+                      </template>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Acciones: verificar y continuar -->
+      <div class="actions">
+        <button class="btn btn-secondary" @click="verifyFiles()">
+          🔍 Verificar archivos
+        </button>
+        <a href="restricciones.html" x-show="verificationSuccess">
+          <button class="btn btn-primary">
+            Continuar ➤
+          </button>
+        </a>
+      </div>
+
+      <!-- Mensaje de verificación -->
+      <div x-show="verificationMessage" 
+           :class="verificationSuccess ? 'message success' : 'message error'" 
+           x-text="verificationMessage">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Función principal de carga y preview de archivos CSV
+    function csvUploader() {
+      return {
+        // Array de archivos requeridos con sus propiedades
+        files: [
+          { label: 'Archivo de minas (Mines.csv)', preview: [], headers: [] },
+          { label: 'Archivo de años (YearSet.csv)', preview: [], headers: [] },
+          { label: 'Archivo de parámetros (Parameters.csv)', preview: [], headers: [] },
+        ],
+        // Mensaje de verificación y estado de éxito
+        verificationMessage: '',
+        verificationSuccess: false,
+
+        // Función para subir y previsualizar un archivo CSV
+        async uploadCsv(event, index) {
+          const file = event.target.files[0];
+          if (!file) return;
+          
+          // Crear FormData para enviar el archivo
+          let formData = new FormData();
+          formData.append('file', file);
+          
+          try {
+            // Realizar petición POST al endpoint de carga
+            const res = await fetch('/model/upload-data', {
+              method: 'POST',
+              body: formData
+            });
+            
+            const json = await res.json();
+            const rows = json.data;
+            
+            if (rows.length > 0) {
+              // Extraer encabezados y previsualización de datos
+              this.files[index].headers = Object.keys(rows[0]);
+              this.files[index].preview = rows.slice(0, 20);
+              
+              // Guardar Parameters.csv completo en localStorage (índice 2)
+              if (index === 2) {
+                localStorage.setItem('paramsData', JSON.stringify(rows));
+              }
+            }
+          } catch (error) {
+            console.error('Error uploading file:', error);
+          }
+        },
+        
+        // Función para verificar si todos los archivos fueron cargados
+        verifyFiles() {
+          const allLoaded = this.files.every(f => f.preview.length > 0);
+          
+          if (allLoaded) {
+            this.verificationMessage = '✅ Todos los archivos han sido cargados correctamente';
+            this.verificationSuccess = true;
+          } else {
+            this.verificationMessage = '❌ Por favor, carga todos los archivos requeridos';
+            this.verificationSuccess = false;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
